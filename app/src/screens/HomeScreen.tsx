@@ -53,6 +53,7 @@ export function HomeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [confirmingClose, setConfirmingClose] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [undoCloseError, setUndoCloseError] = useState<string | null>(null);
   const [purpose, setPurpose] = useState<string | null>(null);
   const [goalCategories, setGoalCategories] = useState<HabitCategoryId[]>([]);
   const [savingMood, setSavingMood] = useState(false);
@@ -176,15 +177,27 @@ export function HomeScreen() {
     }
   }
 
+  // El error se muestra junto al botón: arriba de la pantalla no se veía.
   async function handleUndoClose() {
     setClosing(true);
     setError(null);
+    setUndoCloseError(null);
+    let undone = false;
     try {
       const result = await undoDayClose(deps, currentUserId);
-      if (!result.ok) setError(result.error);
+      if (!result.ok) setUndoCloseError(result.error);
+      undone = result.ok;
+    } catch (e) {
+      console.warn('[undoDayClose]', e);
+      setUndoCloseError(
+        `No se pudo deshacer el cierre. Inténtalo de nuevo.${__DEV__ ? ` (${e instanceof Error ? e.message : String(e)})` : ''}`,
+      );
+    }
+    try {
       await reconcile(deps, currentUserId, { appOpened: false });
-    } catch {
-      setError('No se pudo deshacer el cierre. Inténtalo de nuevo.');
+    } catch (e) {
+      console.warn('[reconcile tras deshacer]', e);
+      if (undone) setError('Se deshizo el cierre, pero no se pudo recargar. Vuelve a entrar en Inicio.');
     } finally {
       setClosing(false);
     }
@@ -244,6 +257,7 @@ export function HomeScreen() {
                 accessibilityHint="Reabre la jornada; puedes hacerlo hasta las 04:00"
               />
             ) : null}
+            {undoCloseError ? <Text style={styles.error}>{undoCloseError}</Text> : null}
           </View>
         ) : null}
 
