@@ -25,7 +25,8 @@ El equipo está **aprendiendo**: explica las decisiones técnicas con claridad y
 - **No empieces ninguna fase sin aprobación explícita del equipo.** El equipo puede aprobar varias fases en bloque (P-53): ejecútalas en orden y detente al final del bloque.
 - **Hechas:** Fases 1, 3 a 7 (2026-11-27), 8 y 9 (2026-11-28) y 10 solo con recompensas reales (2026-11-28). Todas probadas en el teléfono. Detalle por fase en `docs/DEVELOPMENT_ROADMAP.md`; estructura real en `docs/ARCHITECTURE.md` §4.
 - **Extra 1 hecho y probado (2026-11-29):** ánimo + mini desafío + mensajes por categoría (R-39 aprobada).
-- **Siguiente:** Superdesafío antes de la presentación (no hacer push hasta tenerlo); después, pulido gráfico → **`docs/NEXT_STEPS.md`**.
+- **Entrega 1 lista (2026-11-29):** rama `feature/animo-mini-mensajes` subida; material de entrega en `docs/GUIA_DE_PRUEBA.md`, `docs/schema/mysql_v1.sql` y `app/eas.json` (APK). El Superdesafío quedó para después de la entrega.
+- **Siguiente:** merge de los PR, Superdesafío y pulido gráfico → **`docs/NEXT_STEPS.md`**.
 - **Si el equipo pregunta qué hacer, qué probar o qué sigue:** responde **solo** con lo de `docs/NEXT_STEPS.md`, en pocas líneas, sin leer otros archivos (ahorra tokens). **Al terminar cada fase, reescribe `docs/NEXT_STEPS.md`.**
 - **Claves técnicas ya decididas:** servicios con dependencias inyectadas (`services/deps.ts`, reloj controlable en las pruebas); todo `Stack.Protected` lleva `redirectTo` concreto (expo-router 58); ocurrencias con horizonte de 0 días (R-26); Hojas/XP/HP vía `services/ledgerEffects.ts`; reconciliación en `services/reconciliationService.ts` (cierra jornadas pendientes, en cola); cierre de jornada en `services/dayCloseService.ts`.
 - **Git:** Claude puede hacer commit, push a ramas y PR con `gh` cuando se lo pidan (`.claude/settings.local.json`; prohibidos `--force` y push a `main`). Ver `docs/GIT_WORKFLOW.md` §8.

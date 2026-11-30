@@ -235,7 +235,7 @@ Después:    F2 (backend con los datos del servidor del profesor) → F11 → F1
 
 ## Fase 12 — Compilación y distribución
 
-- APK de prueba con EAS (opcional en la Entrega 1; ver la nota sobre HTTP sin cifrar en `ARCHITECTURE.md` §4.7).
+- APK de prueba con EAS (opcional en la Entrega 1; ver la nota sobre HTTP sin cifrar en `ARCHITECTURE.md` §4.7). **Preparado el 2026-11-29:** `app/eas.json` con el perfil `preview` (APK, distribución interna) y `production` (AAB para Google Play). Se compila en la nube de Expo con `npx eas-cli build -p android --profile preview` (requiere iniciar sesión en una cuenta de Expo).
 - Más adelante: hosting con HTTPS (P-36, P-51), recursos definitivos y publicación en Google Play.
 
 ---
@@ -271,6 +271,7 @@ Todas las demás decisiones de las Fases 1 a 9 están resueltas.
 |---|---|
 | 2026-11-25 | Versión inicial (Fase 0). |
 | 2026-11-26 | P-57: Entrega 1 sin backend. La Fase 2 pasa a después de la entrega; el jueves se hacen las Fases 1 y 3; autenticación local en la Fase 4. |
+| 2026-11-29 | **Entrega 1 lista.** Arreglo: el error de "Deshacer Día Finalizado" se muestra junto al botón. Material de entrega: `docs/GUIA_DE_PRUEBA.md` (guía para el profesor), `docs/schema/mysql_v1.sql` (esquema MySQL/MariaDB con semilla y datos de ejemplo, validado en MariaDB 10.4) y `app/eas.json` (APK con EAS). El Superdesafío queda para después de la entrega. |
 | 2026-11-29 | Extra 1 (ánimo + mini desafío + mensajes): `domain/mood.ts`, `domain/messages.ts`, `content/messages.json` (10 mensajes por categoría, C-33) y `messageLibrary.ts`, `moodService` (`setMood`, ESC-25), `changeChallengeVariant` (rechazar el mini, pasar al normal, deshacer; ESC-10), selector de ánimo y mensaje de apertura en Inicio. R-39 propuesta. |
 | 2026-11-28 | Fase 10 (Entrega 1): `domain/shop.ts`, `rewardsRepository`, `shopService` (crear, canjear idempotente, eliminar), `applySpend` en `ledgerEffects` y pantalla Tienda. |
 | 2026-11-28 | Ajuste de la Fase 9 (equipo): programación por casillas en la tabla del Mapa (`toggleHabitWeekday`). Probada en Expo Go. |

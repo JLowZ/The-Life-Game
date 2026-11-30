@@ -2,7 +2,7 @@
 
 > Equipo TechPhic · v1.3 (2026-11-26, Fase 1) · **Estado: APROBADO por el equipo (2026-11-26).**
 
-> La DDL ejecutable está en [`docs/schema/sqlite_v1.sql`](schema/sqlite_v1.sql). Se validó con SQLite 3.50 contra 40 casos (datos válidos aceptados; violaciones de INT-01, 02, 03, 04, 05, 06, 09 y C-30 rechazadas). En la Fase 3 se copia como la migración `001` de la app. **[R]** marca una recomendación técnica y **[P-xx]** una decisión del equipo.
+> La DDL ejecutable está en [`docs/schema/sqlite_v1.sql`](schema/sqlite_v1.sql). Se validó con SQLite 3.50 contra 40 casos (datos válidos aceptados; violaciones de INT-01, 02, 03, 04, 05, 06, 09 y C-30 rechazadas). En la Fase 3 se copia como la migración `001` de la app. La traducción a **MySQL / MariaDB** (Fase 2, tipos de la §1, claves foráneas a nivel de tabla, sin el índice parcial del Superdesafío) está en [`docs/schema/mysql_v1.sql`](schema/mysql_v1.sql), con la semilla de categorías y datos de ejemplo; se validó importándola en MariaDB 10.4 (XAMPP) el 2026-11-29. **[R]** marca una recomendación técnica y **[P-xx]** una decisión del equipo.
 
 ## 0. Cambio clave de la v1.3: Entrega 1 sin backend (P-57)
 
@@ -480,6 +480,7 @@ Solo P-38 (apariencia del avatar, después de la Entrega 1). La conexión a MySQ
 
 | Fecha | Cambio |
 |---|---|
+| 2026-11-29 | `docs/schema/mysql_v1.sql`: el mismo modelo en MySQL/MariaDB (Entrega 1, para la Fase 2). |
 | 2026-11-26 | **v1.3 (Fase 1):** Entrega 1 sin backend (P-57): `users` local con hash y sal, sesión por `activeUserId`, sin respaldo. Nuevas columnas `onboarding_completed_at`, `resolution_seq`, `streak_before`; claves de idempotencia con `<seq>`; `CHECK` por tipo de desafío; índice parcial del Superdesafío; diagrama ER con atributos; DDL validada en `docs/schema/sqlite_v1.sql`. |
 | 2026-11-25 | v1.2: 16 categorías; XP en pasos de 10; recompensa de los desafíos; recuperación por vida perdida; 3 misiones al día; recompensa real ≥ 20; deshacer el cierre; cosméticos fuera de la Entrega 1. |
 | 2026-11-27 | Fase 4/5: migración local `002` (categoría `PERSONAL_DEVELOPMENT`, P-59). Con R-34, `onboarding_completed_at = NULL` solo queda en cuentas creadas antes del cambio. |
