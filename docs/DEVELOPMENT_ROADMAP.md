@@ -271,6 +271,7 @@ Todas las demás decisiones de las Fases 1 a 9 están resueltas.
 |---|---|
 | 2026-11-25 | Versión inicial (Fase 0). |
 | 2026-11-26 | P-57: Entrega 1 sin backend. La Fase 2 pasa a después de la entrega; el jueves se hacen las Fases 1 y 3; autenticación local en la Fase 4. |
+| 2026-11-29 | Extra 1 (ánimo + mini desafío + mensajes): `domain/mood.ts`, `domain/messages.ts`, `content/messages.json` (10 mensajes por categoría, C-33) y `messageLibrary.ts`, `moodService` (`setMood`, ESC-25), `changeChallengeVariant` (rechazar el mini, pasar al normal, deshacer; ESC-10), selector de ánimo y mensaje de apertura en Inicio. R-39 propuesta. |
 | 2026-11-28 | Fase 10 (Entrega 1): `domain/shop.ts`, `rewardsRepository`, `shopService` (crear, canjear idempotente, eliminar), `applySpend` en `ledgerEffects` y pantalla Tienda. |
 | 2026-11-28 | Ajuste de la Fase 9 (equipo): programación por casillas en la tabla del Mapa (`toggleHabitWeekday`). Probada en Expo Go. |
 | 2026-11-28 | Fases 8 y 9: `domain/dayClose.ts`, `domain/calendar.ts`, `dayCloseService` (Día Finalizado, deshacer, cierre de jornadas pendientes), `mapService`, Mapa (calendario, detalle, programación) y Día Finalizado en Inicio. R-37 propuesta. |

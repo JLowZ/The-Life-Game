@@ -101,7 +101,7 @@ Unidades: **HP** se expresa en vidas (10 máx.) y, entre paréntesis, en **unida
 
 | Código | Regla | Estado | Fuente |
 |---|---|---|---|
-| RN-MOOD-01 | Estados: **Muy feliz, Bien, Neutral, Desanimado, Muy mal**. | Confirmado | Doc §8 |
+| RN-MOOD-01 | Cinco estados (identificadores `VERY_HAPPY`, `GOOD`, `NEUTRAL`, `DOWN`, `VERY_BAD`). Se muestran con un tono cercano y sin género gramatical: **Genial, Feliz, Neutral, Con pocas ganas, Triste** (en el selector, en primera persona: «¡Me siento genial!», «Me siento feliz», «Ni bien ni mal», «Con pocas ganas», «Me siento triste»). | Confirmado | Doc §8; R-39, CT-27 |
 | RN-MOOD-02 | Al abrir la app se muestra el mensaje motivacional y, **debajo, el selector de ánimo**. El estado puede **cambiarse sin límite** durante la jornada. | Confirmado | C-28; Rev. Fase 0 (B3, C8) |
 | RN-MOOD-03 | El ánimo no cambia **por sí solo** las cantidades de Hojas, XP ni HP. Determina el tono del mensaje y la **variante** del desafío. | Confirmado | CT-03 |
 | RN-MOOD-04 | **Muy feliz / Bien:** mensaje sobre el propósito + **desafío normal** + aviso de la posible pérdida de 0.5 HP. | Confirmado | C-11 |
@@ -377,6 +377,7 @@ CLOSED (MANUAL) ──(deshacer antes de las 04:00)────▶ OPEN     [rev
 | 2026-11-26 | P-58: RN-MIS-06 y RN-MIS-07; RN-MIS-04 e INT-20 excluyen las misiones abandonadas. |
 | 2026-11-27 | Fase 6: RN-HAB-03 (programación en el formulario en la Entrega 1) y RN-HAB-09 (17 categorías). |
 | 2026-11-27 | RN-AUTH-10 (Ajustes, P-61). Categorías: 17 con *Desarrollo personal general* (P-59). |
+| 2026-11-29 | RN-MOOD-01: nombres visibles de los estados (R-39, CT-27); los identificadores no cambian. |
 | 2026-11-28 | RN-NAV-01: orden de las pestañas Home, Mapa, Desafíos, Tienda (P-62). |
 | 2026-11-26 | Fase 1: notas de la Entrega 1 sin backend (P-57) en RN-AUTH-05, RN-AUTH-08 y RN-CLOSE-08. Sin cambios en las reglas del juego. |
 | 2026-11-25 | v1.2: segunda revisión. Desafíos con ½ Hojas (hacia abajo) + 20 % de XP; recuperación definida; curva de niveles y valores de XP; 16 categorías; máximo 3 misiones al día, editables; jornadas en pausa a 0 HP; recompensa real ≥ 20 Hojas; deshacer Día Finalizado; contraseña de mínimo 6 caracteres; cosméticos después de la Entrega 1. |

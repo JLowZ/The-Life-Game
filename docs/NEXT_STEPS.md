@@ -1,40 +1,35 @@
 # Siguientes pasos
 
-> Actualizado: 2026-11-28, al cerrar la sesión de la Fase 10. Pensado para **empezar una sesión nueva de Claude Code**.
+> Actualizado: 2026-11-29, al cerrar el extra 1 (ánimo + mini desafío + mensajes). Pensado para **empezar una sesión nueva de Claude Code**.
 > **Claude reescribe este archivo al terminar cada fase.**
 
 ## 1. Dónde estamos
 
-- **Hechas y probadas en Expo Go:** Fases 1, 3, 4, 5, 6, 7, 8, 9 y 10 (solo recompensas reales). Cubren todo el alcance mínimo de la Entrega 1 (C-20): login, hábitos asignados a días, HUD, recompensas, desafíos por incumplimiento y por vidas perdidas, misiones secundarias, Mapa y cierre de jornada. Además, la Tienda de recompensas reales.
-- **Pruebas automáticas:** 171 (Jest). `npx tsc --noEmit` y `npx expo lint` sin errores.
-- **Git:** 4 PR apilados, abiertos y sin merge: #1 (Fases 1–6) ← #2 (Fase 7) ← #3 (Fases 8–9) ← #4 (Fase 10). El merge se hace **en orden, empezando por el #1** (`GIT_WORKFLOW.md` §8). Última rama: `feature/fase-10-tienda`.
-- **Decisiones abiertas** (ninguna bloquea): P-36 (dónde corre Node), P-38 (arte a partir del logo), P-40 (correo de soporte), P-56 (licencia y universidad). P-60 (música de Nemorphic) aplazada.
+- **Hechas y probadas en Expo Go:** Fases 1, 3 a 9 y 10 (solo recompensas reales). Cubren todo el alcance mínimo de la Entrega 1 (C-20).
+- **Extra 1 hecho y probado:** ánimo + mini desafío + mensajes por categoría (R-39 **aprobada** con cambios: mensajes al azar sin repetir y estados Genial, Feliz, Neutral, Con pocas ganas, Triste; CT-27).
+- **Pruebas automáticas:** 238 (Jest). `npx tsc --noEmit` y `npx expo lint` sin errores.
+- **Git:** rama `feature/animo-mini-mensajes` (sale de `feature/fase-10-tienda`), **con commit local y sin push**: el equipo pidió no subirla hasta tener el Superdesafío. PR apilados abiertos: #1 (Fases 1–6) ← #2 (Fase 7) ← #3 (Fases 8–9) ← #4 (Fase 10). El merge se hace en orden, empezando por el #1 (`GIT_WORKFLOW.md` §8).
+- **Decisiones abiertas** (ninguna bloquea): P-36, P-38, P-40, P-56. P-60 aplazada.
 
-## 2. Revisar el domingo 29 al abrir la app
+## 2. Siguiente: Superdesafío (antes de la presentación)
 
-- El 28 aparece **cerrado solo** en el Mapa (cierre automático, `AUTO`), con su color, y la racha se actualiza.
-- Los hábitos que quedaron pendientes el 28 generaron sus desafíos (con plazo de 72 h desde las 04:00 del 29).
+El equipo lo considera clave para la primera etapa. Al terminarlo y probarlo: push de la rama y PR.
 
-## 3. Qué falta (extras del lunes 30, en este orden del roadmap)
+- Al llegar a 0 HP (al vencer un desafío), se crea **un** Superdesafío con una tarea por **hábito activo** (`super_challenge_tasks`), sin plazo y sin Hojas ni XP (RN-DES-13, RN-HP-08).
+- Completar todas las tareas → HP = 20 (ESC-23). La cancelación al recuperar HP por otra vía ya está (`cancelActiveSuperChallenge`, ESC-22).
+- Pantalla Desafíos: tarjeta del Superdesafío con sus tareas.
 
-1. **Ánimo + mini desafío + mensajes** (Fase 7, extra). El dominio ya elige la variante por el ánimo (`variantForMood`, `domain/challenges.ts`) y la tabla `mood_entries` existe. Falta:
-   - selector de ánimo en Inicio (`setMood`: registra el ánimo y cambia la variante de los desafíos pendientes de la jornada abierta, RN-MOOD-08, ESC-25);
-   - rechazar el mini / pasar al normal / deshacer el rechazo (`DECLINED`, ESC-10);
-   - mensaje empático al invocar el mini y mensaje de apertura (C-33, P-32).
-2. **Superdesafío** (Fase 8, extra): al llegar a 0 HP se crea uno con una tarea por hábito activo (`super_challenge_tasks`); completar todas → HP = 20 (ESC-23). La cancelación al recuperar a 0 HP ya está (`cancelActiveSuperChallenge`, ESC-22).
-3. **Pulido pixel art** (C-22): fuente pixel (*Press Start 2P*, OFL), iconos de las pestañas (hoy son cuadrados), corazones. Depende en parte de P-38.
-4. **APK de prueba** (Fase 12, opcional): EAS Build.
+## 3. Después de presentar (lunes 30)
 
-**Después de la entrega:** Fase 2 (backend con los datos del servidor del profesor), Fase 11 (sincronización y seguridad), cosméticos y avatar (Fase 10), recordatorios (P-47), música (P-60).
+1. **Pulido gráfico** (C-22): fuente pixel (*Press Start 2P*, OFL), iconos de las pestañas, corazones. Depende en parte de P-38.
+2. **APK de prueba** (Fase 12, opcional): EAS Build.
+3. Más tarde: Fase 2 (backend), Fase 11, cosméticos y avatar (resto de la Fase 10), recordatorios (P-47), música (P-60).
 
 ## 4. Cómo continuar en una sesión nueva de Claude Code
 
-1. Abrir la terminal en la **raíz** del repositorio (`C:\Users\USUARIO\Desktop\Estudio\TheLifeGame`) y ejecutar `claude`. Así se cargan `CLAUDE.md` y `.claude/rules/`.
-2. Comprobar la rama: `git switch feature/fase-10-tienda` (o `main` si ya se hizo el merge de los 4 PR).
-3. Pedirle algo como:
-   > "Lee docs/NEXT_STEPS.md. Apruebo el extra 1 (ánimo + mini desafío + mensajes). Trabaja en una rama nueva desde feature/fase-10-tienda y detente al terminar para probar."
-4. Claude crea la rama, implementa con pruebas, actualiza la documentación y se detiene. Tras probar en Expo Go: "aprobado, commit, push y PR".
-5. Para probar: en `app/`, `npx expo start -c` y escanear el QR con Expo Go (SDK 58). Sin la misma Wi-Fi: `npx expo start --tunnel`.
+1. Abrir la terminal en la **raíz** del repositorio y ejecutar `claude` (carga `CLAUDE.md` y `.claude/rules/`).
+2. Comprobar la rama: `git switch feature/animo-mini-mensajes`.
+3. Para probar: en `app/`, `npx expo start -c` y escanear el QR con Expo Go (SDK 58). Sin la misma Wi-Fi: `npx expo start --tunnel`.
 
 ## 5. Si Expo Go falla al abrir
 

@@ -11,6 +11,7 @@ import {
   reopenOccurrence,
   resolveOccurrence,
 } from '@/database/repositories/occurrencesRepository';
+import { getLastMood } from '@/database/repositories/moodRepository';
 import { getPlayerProfile } from '@/database/repositories/playerProfilesRepository';
 import { runInTransaction } from '@/database/transaction';
 import { getGameDate } from '@/domain/gameDay';
@@ -68,7 +69,11 @@ export async function loadToday(
 /** Recarga el store de las Misiones del día y el HUD (RN-NAV-03). */
 export async function refreshToday(deps: AppDeps, userId: string): Promise<void> {
   const { gameDate, occurrences } = await loadToday(deps, userId);
-  useHabitsStore.getState().setToday(gameDate, occurrences, await findSummary(deps.db, userId, gameDate));
+  const [summary, mood] = await Promise.all([
+    findSummary(deps.db, userId, gameDate),
+    getLastMood(deps.db, userId, gameDate),
+  ]);
+  useHabitsStore.getState().setToday(gameDate, occurrences, summary, mood);
   await refreshPlayerProfile(deps.db, userId);
 }
 

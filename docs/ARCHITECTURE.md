@@ -82,7 +82,7 @@ app/src/
 │                             habitMarking, challenges, missions, dayClose, calendar, shop, categories, types
 ├── database/                 la única capa con SQL: migrate, migrations/, repositories/, transaction,
 │                             secureSession, preferencesStore (kv-store), testing/
-├── content/                  textos: authTexts (aviso de privacidad), habitTexts, challengeTexts, dayTexts
+├── content/                  textos: authTexts (aviso de privacidad), habitTexts, challengeTexts, dayTexts, messages.json + messageLibrary (apertura, mini, categorías)
 └── config/                   game.ts (R-21), audio.ts, theme.ts
 ```
 

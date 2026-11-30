@@ -230,9 +230,9 @@ Se gana con hábitos (valor completo), desafíos completados (**20 %** de la XP 
 
 | Estado (último registrado) | Desafío | Tono |
 |---|---|---|
-| Muy feliz / Bien | Normal | Propósito + aviso de la posible pérdida |
+| Genial / Feliz (`VERY_HAPPY`, `GOOD`) | Normal | Propósito + aviso de la posible pérdida |
 | Neutral / sin registrar | Normal | Neutral y respetuoso |
-| Desanimado / Muy mal | **Mini** | Empático, sin culpabilizar |
+| Con pocas ganas / Triste (`DOWN`, `VERY_BAD`) | **Mini** | Empático, sin culpabilizar |
 
 - Si el ánimo cambia en la jornada, los desafíos **pendientes de esa jornada** se adaptan al nuevo estado, y el Mapa guarda el último.
 - *Interpretación por confirmar:* al cerrarse la jornada, la variante queda fija.

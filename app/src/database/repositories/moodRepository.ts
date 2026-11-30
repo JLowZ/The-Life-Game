@@ -14,3 +14,14 @@ export async function getLastMood(db: SqlDatabase, userId: string, gameDate: Gam
   const mood = row?.mood;
   return typeof mood === 'string' && (MOODS as readonly string[]).includes(mood) ? (mood as MoodValue) : null;
 }
+
+/** Registra un estado de ánimo (RN-MOOD-02: sin límite; manda el último). Solo INSERT. */
+export async function insertMood(
+  db: SqlDatabase,
+  entry: { id: string; userId: string; gameDate: GameDate; mood: MoodValue; recordedAt: string },
+): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO mood_entries (id, user_id, game_date, mood, recorded_at) VALUES (?, ?, ?, ?, ?)',
+    [entry.id, entry.userId, entry.gameDate, entry.mood, entry.recordedAt],
+  );
+}

@@ -232,3 +232,28 @@ export async function cancelActiveSuperChallenge(db: SqlDatabase, userId: string
     [now, now, userId],
   );
 }
+
+/**
+ * Cambia estado y variante de un desafío por incumplimiento (ánimo, rechazar el
+ * mini, pasar al normal, deshacer el rechazo), con su nuevo tamaño y título.
+ * Cerrojo optimista: solo si sigue en `expected`. Las recompensas no cambian (RN-DES-06).
+ */
+export async function updateChallengeVariant(
+  db: SqlDatabase,
+  params: {
+    id: string;
+    expected: ChallengeStatus;
+    to: ChallengeStatus;
+    variant: ChallengeVariant;
+    targetQuantity: number;
+    title: string;
+    now: string;
+  },
+): Promise<boolean> {
+  const result = await db.runAsync(
+    `UPDATE challenges SET status = ?, variant = ?, target_quantity = ?, title = ?, updated_at = ?, version = version + 1
+      WHERE id = ? AND kind = 'MISSED_HABIT' AND status = ?`,
+    [params.to, params.variant, params.targetQuantity, params.title, params.now, params.id, params.expected],
+  );
+  return result.changes === 1;
+}

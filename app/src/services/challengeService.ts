@@ -7,6 +7,7 @@ import {
   listActiveChallenges,
   listOverdueChallenges,
   transitionChallenge,
+  updateChallengeVariant,
 } from '@/database/repositories/challengesRepository';
 import { listMissionsForDate } from '@/database/repositories/missionsRepository';
 import { getLastMood } from '@/database/repositories/moodRepository';
@@ -22,10 +23,15 @@ import {
   decideCompleteChallenge,
   decideExpiry,
   decideGrace,
+  decideMoodVariant,
+  decideVariantAction,
+  VARIANT_ACTION_ERROR_MESSAGES,
   variantForMood,
+  type VariantAction,
+  type VariantChangeEffects,
 } from '@/domain/challenges';
 import { getGameDate } from '@/domain/gameDay';
-import type { Challenge, HabitOccurrence } from '@/domain/types';
+import type { Challenge, GameDate, HabitOccurrence, MoodValue } from '@/domain/types';
 import { useChallengesStore } from '@/state/useChallengesStore';
 
 import type { AppDeps } from './deps';
@@ -198,6 +204,72 @@ async function createRecoveryChallenge(
     mateLeavesReward: rewards.leaves,
     xpReward: rewards.xp,
     now: nowIso,
+  });
+}
+
+/**
+ * Aplica un cambio de variante: recalcula tamaño (50 % / 10 %, RN-DES-15) y
+ * título desde la ocurrencia de origen. Debe llamarse DENTRO de una transacción.
+ */
+async function applyVariantChange(
+  deps: AppDeps,
+  challenge: Challenge,
+  effects: VariantChangeEffects,
+  nowIso: string,
+): Promise<boolean> {
+  if (challenge.sourceOccurrenceId === null) return false;
+  const occurrence = await findOccurrence(deps.db, challenge.userId, challenge.sourceOccurrenceId);
+  if (!occurrence) return false;
+  const size = challengeSize(occurrence.targetQuantity, effects.variant);
+  return updateChallengeVariant(deps.db, {
+    id: challenge.id,
+    expected: effects.from,
+    to: effects.to,
+    variant: effects.variant,
+    targetQuantity: size,
+    title: challengeTitle(occurrence.habitName, size, occurrence.unit),
+    now: nowIso,
+  });
+}
+
+/**
+ * RN-MOOD-08, ESC-25: tras registrar un ánimo, los desafíos PENDIENTES de la
+ * jornada abierta pasan a la variante que corresponde. Es el MISMO desafío
+ * (RN-DES-05). Debe llamarse DENTRO de una transacción. Devuelve cuántos cambiaron.
+ */
+export async function applyMoodToOpenDayChallenges(
+  deps: AppDeps,
+  userId: string,
+  mood: MoodValue,
+  openGameDate: GameDate,
+): Promise<number> {
+  const now = deps.now();
+  let changed = 0;
+  for (const challenge of await listActiveChallenges(deps.db, userId)) {
+    const effects = decideMoodVariant(challenge, mood, openGameDate, now);
+    if (effects && (await applyVariantChange(deps, challenge, effects, now.toISOString()))) changed += 1;
+  }
+  return changed;
+}
+
+/**
+ * Rechazar el mini, pasar al normal o deshacer el rechazo (RN-MOOD-06,
+ * RN-DES-14, ESC-10). Una transacción; sin efectos en Hojas, XP ni HP.
+ */
+export async function changeChallengeVariant(
+  deps: AppDeps,
+  userId: string,
+  challengeId: string,
+  action: VariantAction,
+): Promise<ChallengeActionResult> {
+  const now = deps.now();
+  return runInTransaction(deps.db, async (): Promise<ChallengeActionResult> => {
+    const challenge = await findChallenge(deps.db, userId, challengeId);
+    if (!challenge) return { ok: false, error: 'No se encontró el desafío.' };
+    const decision = decideVariantAction(challenge, action, now);
+    if (!decision.ok) return { ok: false, error: VARIANT_ACTION_ERROR_MESSAGES[decision.error] };
+    const moved = await applyVariantChange(deps, challenge, decision.effects, now.toISOString());
+    return moved ? { ok: true } : { ok: false, error: 'Este desafío ya cambió. Vuelve a intentarlo.' };
   });
 }
 

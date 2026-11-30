@@ -1,7 +1,8 @@
 import { getPlayerProfile } from '@/database/repositories/playerProfilesRepository';
+import { listUserGoals } from '@/database/repositories/userGoalsRepository';
 import { findUserPurpose } from '@/database/repositories/usersRepository';
 import type { SqlDatabase } from '@/database/types';
-import type { PlayerProfile } from '@/domain/types';
+import type { HabitCategoryId, PlayerProfile } from '@/domain/types';
 import { usePlayerStore } from '@/state/usePlayerStore';
 
 /** Estado de juego del usuario activo. */
@@ -27,4 +28,9 @@ export function clearPlayerProfile(): void {
 /** Propósito del usuario para los mensajes de cierre (P-34). */
 export async function loadPurpose(db: SqlDatabase, userId: string): Promise<string | null> {
   return findUserPurpose(db, userId);
+}
+
+/** Categorías de las metas del usuario, para el mensaje de apertura (RN-MSG-02). */
+export async function loadGoalCategories(db: SqlDatabase, userId: string): Promise<HabitCategoryId[]> {
+  return (await listUserGoals(db, userId)).map((goal) => goal.categoryId);
 }

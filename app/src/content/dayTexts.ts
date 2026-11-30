@@ -16,12 +16,25 @@ export const CLASSIFICATION_LABELS: Record<DayClassification, { label: string; i
   PAUSED: { label: 'En pausa', icon: 'Ⅱ' },
 };
 
+/**
+ * Estados de ánimo (RN-MOOD-01, R-39). Etiqueta corta para el Mapa y el
+ * resumen; frase en primera persona para el selector, cercana y sin género
+ * gramatical ("contento/contenta"), para que sirva a cualquier persona.
+ */
 export const MOOD_LABELS: Record<MoodValue, string> = {
-  VERY_HAPPY: 'Muy feliz',
-  GOOD: 'Bien',
-  NEUTRAL: 'Normal',
-  DOWN: 'Decaído',
-  VERY_BAD: 'Muy mal',
+  VERY_HAPPY: 'Genial',
+  GOOD: 'Feliz',
+  NEUTRAL: 'Neutral',
+  DOWN: 'Con pocas ganas',
+  VERY_BAD: 'Triste',
+};
+
+export const MOOD_OPTION_LABELS: Record<MoodValue, string> = {
+  VERY_HAPPY: '¡Me siento genial!',
+  GOOD: 'Me siento feliz',
+  NEUTRAL: 'Ni bien ni mal',
+  DOWN: 'Con pocas ganas',
+  VERY_BAD: 'Me siento triste',
 };
 
 /**

@@ -1,22 +1,25 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DaySummaryCard } from '@/components/DaySummaryCard';
 import { OccurrenceCard } from '@/components/OccurrenceCard';
+import { OpeningCard } from '@/components/OpeningCard';
 import { PixelButton } from '@/components/PixelButton';
 import { UndoBar } from '@/components/UndoBar';
 import { UNDO_WINDOW_SECONDS } from '@/config/game';
 import { border, colors, spacing } from '@/config/theme';
 import { formatTimeLeft } from '@/content/challengeTexts';
 import { formatGameDateShort } from '@/content/habitTexts';
-import { timeLeftMs } from '@/domain/challenges';
+import { challengeReminder, MESSAGES, pickOpeningMessage, withPurpose } from '@/content/messageLibrary';
 import type { MarkOutcome } from '@/domain/habitMarking';
-import type { HabitCategory } from '@/domain/types';
+import { timeLeftMs, variantForMood } from '@/domain/challenges';
+import type { HabitCategory, HabitCategoryId, MoodValue } from '@/domain/types';
 import { closeGameDay, undoDayClose } from '@/services/dayCloseService';
 import { listHabitCategories } from '@/services/onboardingService';
 import { markOccurrence, undoMark } from '@/services/occurrenceService';
-import { loadPurpose } from '@/services/profileService';
+import { setMood } from '@/services/moodService';
+import { loadGoalCategories, loadPurpose } from '@/services/profileService';
 import { reconcile } from '@/services/reconciliationService';
 import { useAppDeps } from '@/services/useAppDeps';
 import { useChallengesStore } from '@/state/useChallengesStore';
@@ -26,6 +29,7 @@ import { useSessionStore } from '@/state/useSessionStore';
 
 const TICK_MS = 500;
 const ZERO_HP_REASON = 'Sin vidas no puedes marcar hábitos. Completa un desafío de recuperación.';
+const MOOD_DAY_FINISHED_REASON = 'La jornada está finalizada; podrás registrar tu ánimo en la siguiente.';
 const DAY_FINISHED_REASON = 'Jornada finalizada. Si te equivocaste, puedes deshacerlo hasta las 04:00.';
 
 /**
@@ -40,6 +44,7 @@ export function HomeScreen() {
   const todaySummary = useHabitsStore((s) => s.todaySummary);
   const hpHalfUnits = usePlayerStore((s) => s.profile?.hpHalfUnits);
   const activeChallenges = useChallengesStore((s) => s.active);
+  const todayMood = useHabitsStore((s) => s.todayMood);
 
   const [categories, setCategories] = useState<HabitCategory[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -49,6 +54,10 @@ export function HomeScreen() {
   const [confirmingClose, setConfirmingClose] = useState(false);
   const [closing, setClosing] = useState(false);
   const [purpose, setPurpose] = useState<string | null>(null);
+  const [goalCategories, setGoalCategories] = useState<HabitCategoryId[]>([]);
+  const [savingMood, setSavingMood] = useState(false);
+  const [moodNotice, setMoodNotice] = useState<string | null>(null);
+  const [openingVisit, setOpeningVisit] = useState(0);
   const [, setTick] = useState(0);
 
   // Recarga al entrar en la pestaña: si pasaron las 04:00, cambia la jornada.
@@ -56,6 +65,7 @@ export function HomeScreen() {
     useCallback(() => {
       if (!userId) return;
       reconcile(deps, userId, { appOpened: false }).catch(() => setError('No se pudieron cargar tus misiones.'));
+      setOpeningVisit((visit) => visit + 1); // R-39: un mensaje nuevo en cada visita
     }, [deps, userId]),
   );
 
@@ -64,7 +74,9 @@ export function HomeScreen() {
   }, [deps.db]);
 
   useEffect(() => {
-    if (userId) loadPurpose(deps.db, userId).then(setPurpose).catch(() => undefined);
+    if (!userId) return;
+    loadPurpose(deps.db, userId).then(setPurpose).catch(() => undefined);
+    loadGoalCategories(deps.db, userId).then(setGoalCategories).catch(() => undefined);
   }, [deps.db, userId]);
 
   // Cuenta atrás del aviso de deshacer.
@@ -81,6 +93,22 @@ export function HomeScreen() {
     return () => clearInterval(timer);
   }, [showUndo]);
 
+  // R-39: el mensaje cambia al entrar en Inicio, al cambiar de ánimo o de hábitos,
+  // pero no en cada render (la cuenta atrás re-renderiza cada medio segundo).
+  const todayCategoriesKey = [...new Set(occurrences.map((o) => o.categoryId))].sort().join(',');
+  const goalCategoriesKey = goalCategories.join(',');
+  const opening = useMemo(
+    () =>
+      openingVisit > 0
+        ? pickOpeningMessage({
+            mood: todayMood,
+            todayCategories: todayCategoriesKey ? (todayCategoriesKey.split(',') as HabitCategoryId[]) : [],
+            goalCategories: goalCategoriesKey ? (goalCategoriesKey.split(',') as HabitCategoryId[]) : [],
+          })
+        : null,
+    [openingVisit, todayMood, todayCategoriesKey, goalCategoriesKey],
+  );
+
   if (!userId) return null;
   const currentUserId = userId;
 
@@ -96,6 +124,24 @@ export function HomeScreen() {
       setError('No se pudo guardar. Inténtalo de nuevo.');
     } finally {
       setBusyId(null);
+    }
+  }
+
+  // RN-MOOD-02 y RN-MOOD-08: registrar el ánimo cambia la variante de los desafíos pendientes de hoy.
+  async function handleSelectMood(mood: MoodValue) {
+    if (mood === todayMood) return;
+    setSavingMood(true);
+    setError(null);
+    setMoodNotice(null);
+    try {
+      const result = await setMood(deps, currentUserId, mood);
+      if (!result.ok) setError(result.error);
+      else if (result.changedChallenges > 0) setMoodNotice(MESSAGES.moodChanged[variantForMood(mood)]);
+      await reconcile(deps, currentUserId, { appOpened: false });
+    } catch {
+      setError('No se pudo guardar tu ánimo. Inténtalo de nuevo.');
+    } finally {
+      setSavingMood(false);
     }
   }
 
@@ -171,6 +217,20 @@ export function HomeScreen() {
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
+
+        {opening && gameDate ? (
+          <OpeningCard
+            moodLine={withPurpose(opening.moodTemplate, purpose)}
+            reminder={challengeReminder(todayMood, withDeadline.length)}
+            categoryName={categoryName(opening.category)}
+            categoryLine={opening.categoryLine}
+            mood={todayMood}
+            disabledReason={todaySummary ? MOOD_DAY_FINISHED_REASON : undefined}
+            busy={savingMood}
+            onSelectMood={handleSelectMood}
+          />
+        ) : null}
+        {moodNotice ? <Text style={styles.notice}>{moodNotice}</Text> : null}
 
         {todaySummary ? (
           <View style={styles.closeBlock}>
@@ -283,6 +343,7 @@ const styles = StyleSheet.create({
   empty: { color: colors.text, fontSize: 16, fontWeight: 'bold' },
   hint: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
   error: { color: colors.error, fontSize: 14, fontWeight: 'bold' },
+  notice: { color: colors.leaf, fontSize: 14, fontWeight: 'bold', lineHeight: 20 },
   challengesCard: {
     backgroundColor: colors.cream,
     borderColor: colors.gold,

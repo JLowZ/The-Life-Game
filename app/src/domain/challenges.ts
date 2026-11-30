@@ -11,7 +11,7 @@ import {
   RECOVERY_HP_HALF_UNITS,
 } from '@/config/game';
 
-import type { Challenge, ChallengeVariant, HpHalfUnits, MoodValue } from './types';
+import type { Challenge, ChallengeStatus, ChallengeVariant, GameDate, HpHalfUnits, MoodValue } from './types';
 
 /**
  * Desafíos (RN-DES-xx, RN-HP-03..10). Funciones puras: deciden y devuelven
@@ -163,6 +163,71 @@ export function decideExpiry(challenge: Challenge, now: Date, hpHalfUnits: HpHal
     createRecovery: deltaApplied < 0,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Variante: ánimo, rechazar el mini, pasar al normal, deshacer el rechazo
+// ---------------------------------------------------------------------------
+
+/** Nuevo estado y variante de un desafío. El servicio recalcula tamaño y título (RN-DES-15). */
+export interface VariantChangeEffects {
+  from: ChallengeStatus;
+  to: ChallengeStatus;
+  variant: ChallengeVariant;
+}
+
+/**
+ * RN-MOOD-08, RN-DES-05, ESC-25: el último ánimo define la variante del MISMO
+ * desafío mientras su jornada de origen siga abierta y él esté pendiente.
+ * Devuelve null si no hay cambio (otra jornada, otro estado o misma variante).
+ * Nunca crea otro desafío ni cambia las recompensas.
+ */
+export function decideMoodVariant(
+  challenge: Challenge,
+  lastMood: MoodValue | null,
+  openGameDate: GameDate,
+  now: Date,
+): VariantChangeEffects | null {
+  if (challenge.kind !== 'MISSED_HABIT' || challenge.status !== 'PENDING') return null;
+  if (challenge.sourceGameDate !== openGameDate || isOverdue(challenge, now)) return null;
+  const variant = variantForMood(lastMood);
+  if (variant === challenge.variant) return null;
+  return { from: 'PENDING', to: 'PENDING', variant };
+}
+
+export type VariantActionError = 'NOT_MINI' | 'NOT_DECLINED' | 'OVERDUE' | 'NOT_MISSED_HABIT';
+export type VariantAction = 'DECLINE_MINI' | 'SWITCH_TO_NORMAL' | 'UNDO_DECLINE';
+
+export type VariantActionDecision =
+  | { ok: true; effects: VariantChangeEffects }
+  | { ok: false; error: VariantActionError };
+
+/**
+ * Máquina de estados de BUSINESS_RULES.md §16 (RN-MOOD-06 punto 8, RN-DES-14, C-12):
+ *   PENDING (MINI) ──rechazar──▶ DECLINED (MINI)
+ *   DECLINED ──deshacer rechazo; en plazo──▶ PENDING (MINI)
+ *   DECLINED ──pasar al normal; en plazo──▶ PENDING (NORMAL)
+ * Un DECLINED que vence sin completarse pierde 1 unidad (decideExpiry).
+ */
+export function decideVariantAction(challenge: Challenge, action: VariantAction, now: Date): VariantActionDecision {
+  if (challenge.kind !== 'MISSED_HABIT') return { ok: false, error: 'NOT_MISSED_HABIT' };
+  if (isOverdue(challenge, now)) return { ok: false, error: 'OVERDUE' }; // INT-07
+  if (action === 'DECLINE_MINI') {
+    if (challenge.status !== 'PENDING' || challenge.variant !== 'MINI') return { ok: false, error: 'NOT_MINI' };
+    return { ok: true, effects: { from: 'PENDING', to: 'DECLINED', variant: 'MINI' } };
+  }
+  if (challenge.status !== 'DECLINED') return { ok: false, error: 'NOT_DECLINED' };
+  return {
+    ok: true,
+    effects: { from: 'DECLINED', to: 'PENDING', variant: action === 'SWITCH_TO_NORMAL' ? 'NORMAL' : 'MINI' },
+  };
+}
+
+export const VARIANT_ACTION_ERROR_MESSAGES: Record<VariantActionError, string> = {
+  NOT_MINI: 'Solo se puede rechazar un mini desafío pendiente.',
+  NOT_DECLINED: 'Este desafío no está rechazado.',
+  OVERDUE: 'El plazo de este desafío ya terminó.',
+  NOT_MISSED_HABIT: 'Este desafío no tiene variante.',
+};
 
 export const CHALLENGE_ERROR_MESSAGES: Record<CompleteChallengeError, string> = {
   NOT_PENDING: 'Este desafío ya no está activo.',
